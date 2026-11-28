@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import datetime as dt
 import decimal
+import difflib
 import logging
 import math
 import os
@@ -72,6 +73,7 @@ class SemanticLayer:
         self.bare = bare
         self._metrics = {m.name: m for m in self._mf.list_metrics()}
         self._values: dict[str, list[str]] = {}
+        self._domains: dict[str, list[str]] = {}
         # Which metrics each categorical dimension works with, so a mismatch can be explained.
         self._dimension_metrics: dict[str, list[str]] = {}
         for name in sorted(self._metrics):
@@ -245,7 +247,37 @@ class SemanticLayer:
             literal = "(" + ", ".join(_literal(v) for v in f.value) + ")"
         else:
             literal = _literal(f.value)
+        if op in ("=", "!=", "in", "not in"):
+            for v in f.value if isinstance(f.value, list) else [f.value]:
+                self._check_value(f.dimension, v)
         return f"{{{{ Dimension('{f.dimension}') }}}} {op} {literal}"
+
+    def _check_value(self, dimension: str, value: Any) -> None:
+        """A value the dimension doesn't have would match nothing and silently change the answer
+        (state != 'São Paulo' keeps every state), so it is refused with the values that exist."""
+        known = self.dimension_domain(dimension)
+        text = str(value)
+        if not known or text in known:
+            return
+        if set(known) <= {"True", "False"} and text.lower() in ("true", "false"):
+            return
+        close = [k for k in known if k.lower() == text.lower()] or difflib.get_close_matches(text, known, n=5, cutoff=0.6)
+        if len(known) <= 30:
+            hint = f"Values: {', '.join(known)}."
+        elif close:
+            hint = f"Closest values: {', '.join(close)} ({len(known)} values in all)."
+        else:
+            hint = f"It has {len(known)} values; none is close to this one."
+        raise QueryError(f"{dimension} has no value '{_short(text)}'. {hint}")
+
+    def dimension_domain(self, dimension: str) -> list[str]:
+        """Every value a categorical dimension takes, over all metrics that use it."""
+        if dimension not in self._domains:
+            values: list[str] = []
+            for metric in self._dimension_metrics.get(dimension, []):
+                values += [v for v in self._dimension_values([metric], dimension, limit=10**9) if v not in values]
+            self._domains[dimension] = sorted(values)
+        return self._domains[dimension]
 
     def _dimension_values(self, metrics: list[str], name: str, limit: int = 30) -> list[str]:
         key = f"{metrics[0]}|{name}"

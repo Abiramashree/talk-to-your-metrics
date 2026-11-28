@@ -28,7 +28,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 VERIFIED = ROOT / "context" / "verified_queries.yaml"
 TOP_METRICS = 5
 TOP_EXAMPLES = 2
-LISTED_VALUES = 12  # dimensions with at most this many values list them all; longer ones list only values the question names
+LISTED_VALUES = 30  # dimensions with at most this many values list them all (the 27 state codes); longer ones
+                    # (73 product categories) list only values the question names
 
 STOP = set("""a an and are as at be by did do does for from had has have how i in is it its many much of on or our
 our per show the their them there these this those to was we were what when which who with you your""".split())

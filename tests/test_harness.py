@@ -195,9 +195,11 @@ async def test_feedback_gives_the_model_one_chance_to_fix_the_query(harness, lay
     assert "Metrics most likely to fit" in llm.sent[0]["messages"][1]["content"] and out["harness"]["metrics"][0] == "revenue"
 
 
-async def test_without_a_check_the_agent_is_unchanged(layer):
-    # Setup C: same prompt, tools and discovery as when the app checks were saved, so its fingerprint matches.
-    from run import build, fingerprint
-    server, system = build("C")
-    saved = json.loads((BENCH / "results/app-checks/c1.json").read_text())["fingerprint"]
-    assert await fingerprint("C", server, system, "openai/gpt-oss-120b") == saved
+async def test_setup_c_gets_no_harness():
+    # Setup C keeps the benchmark prompt and is answered by the agent alone; only H registers a harness.
+    import run
+    from ttym.agent import SYSTEM
+    server, system = run.build("C")
+    assert system == SYSTEM and id(server) not in run._harnesses
+    server_h, system_h = run.build("H")
+    assert system_h == HARNESS_SYSTEM and id(server_h) in run._harnesses

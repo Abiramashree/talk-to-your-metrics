@@ -77,7 +77,10 @@ def test_truncation_flag(layer):
         (Query(["repeat_customers"], start="2017-01-01", end="2017-12-31"), "over all time"),
         (Query(["repeat_customer_rate"], group_by=["metric_time__year"]), "over all time"),
         (Query(["repeat_customers", "orders"], end="2017-12-31"), "over all time"),
-        (Query(["revenue"], filters=[Filter("order__is_late", "=", "banana")]), "Could not convert string 'banana' to BOOL"),
+        (Query(["revenue"], filters=[Filter("order__is_late", "=", "banana")]), "order__is_late has no value 'banana'"),
+        (Query(["revenue"], filters=[Filter("order__state", "!=", "São Paulo")]), "no value 'São Paulo'. Values: AC, .*SP, TO"),
+        (Query(["revenue"], filters=[Filter("order__state", "in", ["SP", "Rio"])]), "no value 'Rio'"),
+        (Query(["revenue"], filters=[Filter("product__category", "=", "health beauty")]), "Closest values: health_beauty"),
         (Query(["revenue"], filters=[Filter("order__review_score", ">", "abc")]), "Could not convert string 'abc'"),
         (Query(["revenue"], filters=[Filter("order__state", "=", float("nan"))]), "finite"),
         (Query(["revenue"], filters=[Filter("order__state", "=", float("inf"))]), "finite"),
@@ -89,9 +92,19 @@ def test_rejects(layer, query, message):
 
 
 def test_quotes_are_escaped_not_executed(layer):
-    out = layer.query(Query(["revenue"], filters=[Filter("order__state", "=", "SP' or '1'='1")]))
+    # "=" refuses a value the dimension doesn't have; a comparison operator still reaches SQL, escaped
+    with pytest.raises(QueryError, match="has no value"):
+        layer.query(Query(["revenue"], filters=[Filter("order__state", "=", "SP' or '1'='1")]))
+    out = layer.query(Query(["revenue"], filters=[Filter("order__state", ">", "ZZ' or '1'='1")]))
     assert out["rows"] == [[None]]
-    assert "'SP'' or ''1''=''1'" in out["sql"]
+    assert "'ZZ'' or ''1''=''1'" in out["sql"]
+
+
+def test_existing_values_pass_the_value_check(layer):
+    for f in [Filter("order__is_late", "=", True), Filter("order__is_late", "=", "true"), Filter("order__review_score", "=", 5),
+              Filter("order__status", "in", ["canceled", "delivered"]), Filter("product__category", "=", "health_beauty")]:
+        metric = "orders_by_category" if f.dimension.startswith("product") else "orders"
+        assert layer.query(Query([metric], filters=[f]))["rows"][0][0] > 0
 
 
 def test_database_is_read_only(layer):

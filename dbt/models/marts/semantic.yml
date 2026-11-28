@@ -158,7 +158,7 @@ semantic_models:
 metrics:
   - name: revenue
     label: Revenue
-    description: Sum of item prices on delivered orders. Excludes freight. The default meaning of "revenue" and "sales".
+    description: Sum of item prices on delivered orders. Excludes freight. The default meaning of "revenue" and "sales". Amounts are in the marketplace's own currency; the data has no exchange rates.
     type: simple
     type_params:
       measure: price_sum
@@ -169,7 +169,7 @@ metrics:
 
   - name: freight
     label: Freight
-    description: Freight charged on items of delivered orders.
+    description: Freight charged on items of delivered orders. Amounts are in the marketplace's own currency; the data has no exchange rates.
     type: simple
     type_params:
       measure: freight_sum
@@ -180,7 +180,7 @@ metrics:
 
   - name: gross_merchandise_value
     label: Gross merchandise value
-    description: Revenue plus freight on delivered orders.
+    description: Revenue plus freight on delivered orders. Amounts are in the marketplace's own currency; the data has no exchange rates.
     type: derived
     type_params:
       expr: revenue + freight
@@ -193,7 +193,7 @@ metrics:
 
   - name: payments
     label: Payments
-    description: Money paid for delivered orders, including installment interest and vouchers. Differs from revenue + freight.
+    description: Money paid for delivered orders, including installment interest and vouchers. Differs from revenue + freight. Amounts are in the marketplace's own currency; the data has no exchange rates.
     type: simple
     type_params:
       measure: amount_sum
@@ -274,7 +274,7 @@ metrics:
 
   - name: average_order_value
     label: Average order value
-    description: Revenue divided by delivered orders. Excludes freight.
+    description: Revenue divided by delivered orders. Excludes freight. Amounts are in the marketplace's own currency; the data has no exchange rates.
     type: ratio
     type_params:
       numerator: revenue
