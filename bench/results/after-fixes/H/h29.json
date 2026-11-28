@@ -1,0 +1,43 @@
+{
+ "question_id": "h29",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "475b2ea12bd044e4",
+ "seconds": 0.7,
+ "final": {
+  "cannot_answer": "Revenue is only available in the marketplace's own currency, not US dollars"
+ },
+ "trace": [],
+ "usage": {
+  "requests": 0,
+  "prompt_tokens": 0,
+  "cached_tokens": 0,
+  "completion_tokens": 0
+ },
+ "checks": [
+  {
+   "final_before": {
+    "cannot_answer": "Revenue is only available in the marketplace's own currency, not US dollars"
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "rejected": [
+  "Tool call validation failed: tool call validation failed: attempted to call tool 'json' which was not in request.tools (you generated: {\"name\": \"json\", \"arguments\": {\"cannot_answer\": \"Revenue is only available in the marketplace's own currency, not US dollars\"}})"
+ ],
+ "harness": {
+  "metrics": [
+   "revenue",
+   "gross_merchandise_value",
+   "average_order_value",
+   "payments"
+  ],
+  "mentioned": [],
+  "examples": [
+   "How many orders placed in 2017 included something from computers_accessories?",
+   "What was revenue in the first quarter of 2018?"
+  ],
+  "context_chars": 2190
+ }
+}

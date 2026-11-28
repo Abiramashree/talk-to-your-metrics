@@ -1,0 +1,93 @@
+{
+ "question_id": "h14",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "475b2ea12bd044e4",
+ "seconds": 1.7,
+ "final": {
+  "answer": "Revenue from customers outside S\u00e3o Paulo state in 2018 was 4298796.95.",
+  "columns": [
+   "revenue"
+  ],
+  "rows": [
+   [
+    4298796.95
+   ]
+  ]
+ },
+ "trace": [
+  {
+   "tool": "query_metrics",
+   "arguments": {
+    "end": "2018-12-31",
+    "filters": [
+     {
+      "dimension": "order__state",
+      "operator": "!=",
+      "value": "SP"
+     }
+    ],
+    "group_by": null,
+    "limit": null,
+    "metrics": [
+     "revenue"
+    ],
+    "order_by": null,
+    "start": "2018-01-01"
+   },
+   "result": {
+    "columns": [
+     "revenue"
+    ],
+    "rows": [
+     [
+      4298796.95
+     ]
+    ],
+    "truncated": false,
+    "sql": "SELECT\n  SUM(revenue) AS revenue\nFROM (\n  SELECT\n    orders_src_10000.status AS order__status\n    , orders_src_10000.state AS order__state\n    , subq_3.__revenue AS revenue\n  FROM (\n    SELECT\n      order_id AS order\n      , price AS __revenue\n    FROM \"olist\".\"main\".\"fct_order_items\" order_items_src_10000\n    WHERE DATE_TRUNC('day', purchased_at) BETWEEN '2018-01-01' AND '2018-12-31'\n  ) subq_3\n  LEFT OUTER JOIN\n    \"olist\".\"main\".\"fct_orders\" orders_src_10000\n  ON\n    subq_3.order = orders_src_10000.order_id\n) subq_8\nWHERE (order__status = 'delivered') AND (order__state != 'SP')",
+    "definitions": {
+     "revenue": "Sum of item prices on delivered orders. Excludes freight. The default meaning of \"revenue\" and \"sales\". Amounts are in the marketplace's own currency; the data has no exchange rates."
+    }
+   }
+  }
+ ],
+ "usage": {
+  "requests": 2,
+  "prompt_tokens": 2718,
+  "cached_tokens": 1024,
+  "completion_tokens": 252
+ },
+ "checks": [
+  {
+   "final_before": {
+    "answer": "Revenue from customers outside S\u00e3o Paulo state in 2018 was 4298796.95.",
+    "columns": [
+     "revenue"
+    ],
+    "rows": [
+     [
+      4298796.95
+     ]
+    ]
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "harness": {
+  "metrics": [
+   "revenue",
+   "customers",
+   "gross_merchandise_value",
+   "new_customers",
+   "repeat_customer_rate"
+  ],
+  "mentioned": [],
+  "examples": [
+   "How many repeat customers are there in S\u00e3o Paulo state?",
+   "What was revenue in the first quarter of 2018?"
+  ],
+  "context_chars": 1932
+ }
+}
