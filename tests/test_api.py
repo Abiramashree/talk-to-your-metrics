@@ -290,3 +290,37 @@ def test_mcp_with_a_trailing_slash_is_served_not_redirected(client):
     for path in ("/mcp", "/mcp/"):
         r = client.post(path, json=body, headers=headers, follow_redirects=False)
         assert r.status_code == 200 and "talk-to-your-metrics" in r.text, path
+
+
+def test_mcp_is_rate_limited_per_visitor(client, monkeypatch):
+    import ttym.api as api
+    monkeypatch.setattr(api, "mcp_limiter", api.Limiter(per_ip=2, per_day=100, busy="busy"))
+    body = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+            "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}}
+    headers = {"accept": "application/json, text/event-stream", "host": "localhost:8000"}
+    codes = [client.post("/mcp", json=body, headers=headers).status_code for _ in range(3)]
+    assert codes == [200, 200, 429]
+
+
+def test_the_limiter_forgets_idle_visitors(monkeypatch):
+    import ttym.api as api
+    limiter = api.Limiter(per_ip=5, per_day=10**6)
+    monkeypatch.setattr(api.Limiter, "MAX_CLIENTS", 3)
+    clock = [1000.0]
+    monkeypatch.setattr(api.time, "time", lambda: clock[0])
+    for i in range(4):
+        limiter.allow(f"10.0.0.{i}")
+    clock[0] += 601
+    limiter.allow("10.0.0.9")
+    assert set(limiter.recent) == {"10.0.0.9"}
+
+
+def test_query_daily_cap_does_not_blame_the_llm():
+    import ttym.api as api
+    assert "LLM" not in api.query_limiter.full and "LLM" not in api.mcp_limiter.full
+
+
+def test_uptime_monitors_can_check_with_head(client):
+    for path in ("/", "/chat", "/health"):
+        r = client.head(path)
+        assert r.status_code == 200 and r.content == b"", path

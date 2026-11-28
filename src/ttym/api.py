@@ -90,6 +90,10 @@ async def security_headers(request: Request, call_next):
             return JSONResponse(status_code=411, content={"error": "A Content-Length header is required."})
         if int(length) > MAX_BODY:
             return JSONResponse(status_code=413, content={"error": "Request body too large."})
+        if request.url.path in ("/mcp", "/mcp/"):  # MCP clients get the same per-visitor cap as the query panel
+            refused = mcp_limiter.allow(_client(request))
+            if refused:
+                return JSONResponse(status_code=429, content={"error": refused})
     response = await call_next(request)
     if not request.url.path.startswith("/docs"):
         response.headers["Content-Security-Policy"] = (
@@ -110,8 +114,12 @@ async def security_headers(request: Request, call_next):
 class Limiter:
     """In-memory limits: per client per 10 minutes, and for the whole site per day."""
 
-    def __init__(self, per_ip: int, per_day: int) -> None:
-        self.per_ip, self.per_day = per_ip, per_day
+    WINDOW = 600  # seconds
+    MAX_CLIENTS = 5000  # beyond this many tracked clients, forget the ones idle for a whole window
+
+    def __init__(self, per_ip: int, per_day: int, busy: str = "Too many questions in a short time. Try again in a few minutes.",
+                 full: str = DAILY_CAP_MESSAGE) -> None:
+        self.per_ip, self.per_day, self.busy, self.full = per_ip, per_day, busy, full
         self.recent: dict[str, deque] = defaultdict(deque)
         self.day, self.today_count = time.strftime("%Y-%m-%d"), 0
 
@@ -120,19 +128,27 @@ class Limiter:
         if time.strftime("%Y-%m-%d") != self.day:
             self.day, self.today_count = time.strftime("%Y-%m-%d"), 0
         if self.today_count >= self.per_day:
-            return DAILY_CAP_MESSAGE
+            return self.full
+        if len(self.recent) > self.MAX_CLIENTS:
+            for key in [k for k, h in self.recent.items() if not h or now - h[-1] > self.WINDOW]:
+                del self.recent[key]
         hits = self.recent[client]
-        while hits and now - hits[0] > 600:
+        while hits and now - hits[0] > self.WINDOW:
             hits.popleft()
         if len(hits) >= self.per_ip:
-            return "Too many questions in a short time. Try again in a few minutes."
+            return self.busy
         hits.append(now)
         self.today_count += 1
         return None
 
 
 limiter = Limiter(ASK_PER_IP, ASK_PER_DAY)
-query_limiter = Limiter(per_ip=int(os.environ.get("TTYM_QUERY_PER_IP", "300")), per_day=int(os.environ.get("TTYM_QUERY_PER_DAY", "50000")))
+_BUSY = "Too many requests in a short time. Try again in a few minutes."
+_FULL = "The demo's daily request limit is reached. Try again tomorrow."
+query_limiter = Limiter(per_ip=int(os.environ.get("TTYM_QUERY_PER_IP", "300")),
+                        per_day=int(os.environ.get("TTYM_QUERY_PER_DAY", "50000")), busy=_BUSY, full=_FULL)
+mcp_limiter = Limiter(per_ip=int(os.environ.get("TTYM_MCP_PER_IP", "300")),
+                      per_day=int(os.environ.get("TTYM_MCP_PER_DAY", "50000")), busy=_BUSY, full=_FULL)
 
 
 def _client(request: Request) -> str:
@@ -169,16 +185,17 @@ async def query_error(_, exc: QueryError) -> JSONResponse:
     return JSONResponse(status_code=400, content={"error": str(exc)})
 
 
-@app.get("/health", include_in_schema=False)
-@app.get("/healthz", include_in_schema=False)
+@app.api_route("/health", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/healthz", methods=["GET", "HEAD"], include_in_schema=False)
 def healthz() -> PlainTextResponse:
     """Liveness for Cloud Run's startup probe and uptime pings: no page, model or query work.
-    /health is the public one: Cloud Run's front end answers paths ending in "z" itself (a documented known issue)."""
+    /health is the public one: Cloud Run's front end answers paths ending in "z" itself (a documented known issue).
+    HEAD is allowed here and on the pages because uptime monitors (UptimeRobot) check with HEAD."""
     return PlainTextResponse("ok")
 
 
-@app.get("/", include_in_schema=False)
-@app.get("/chat", include_in_schema=False)
+@app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/chat", methods=["GET", "HEAD"], include_in_schema=False)
 def page() -> FileResponse:
     return FileResponse(WEB / "index.html")
 
