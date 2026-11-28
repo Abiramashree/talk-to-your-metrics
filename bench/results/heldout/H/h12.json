@@ -1,0 +1,103 @@
+{
+ "question_id": "h12",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "41a5b0ce06f1f3e3",
+ "seconds": 21.7,
+ "final": {
+  "answer": "There were 31,123 delivered orders placed in 2018 that received a 5-star review.",
+  "columns": [
+   "delivered_orders"
+  ],
+  "rows": [
+   [
+    31123
+   ]
+  ]
+ },
+ "trace": [
+  {
+   "tool": "query_metrics",
+   "arguments": {
+    "end": "2018-12-31",
+    "filters": [
+     {
+      "dimension": "order__status",
+      "operator": "=",
+      "value": "delivered"
+     },
+     {
+      "dimension": "order__review_score",
+      "operator": "=",
+      "value": 5
+     }
+    ],
+    "metrics": [
+     "delivered_orders"
+    ],
+    "start": "2018-01-01"
+   },
+   "result": {
+    "columns": [
+     "delivered_orders"
+    ],
+    "rows": [
+     [
+      31123
+     ]
+    ],
+    "truncated": false,
+    "sql": "SELECT\n  SUM(delivered_orders) AS delivered_orders\nFROM (\n  SELECT\n    status AS order__status\n    , review_score AS order__review_score\n    , CASE WHEN order_id IS NOT NULL THEN 1 ELSE 0 END AS delivered_orders\n  FROM \"olist\".\"main\".\"fct_orders\" orders_src_10000\n  WHERE DATE_TRUNC('day', purchased_at) BETWEEN '2018-01-01' AND '2018-12-31'\n) subq_4\nWHERE (order__status = 'delivered') AND (order__review_score = 5)",
+    "definitions": {
+     "delivered_orders": "Orders with status delivered."
+    }
+   }
+  }
+ ],
+ "usage": {
+  "requests": 1,
+  "prompt_tokens": 1123,
+  "cached_tokens": 0,
+  "completion_tokens": 192
+ },
+ "checks": [
+  {
+   "final_before": {
+    "answer": "There were 31,123 delivered orders placed in 2018 that received a 5-star review.",
+    "columns": [
+     "delivered_orders"
+    ],
+    "rows": [
+     [
+      31123
+     ]
+    ]
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "rejected": [
+  "Tool call validation failed: tool call validation failed: attempted to call tool 'json' which was not in request.tools (you generated: {\"name\": \"json\", \"arguments\": {\"answer\": \"There were 31,123 delivered orders placed in 2018 that received a 5-star review.\", \"columns\": [\"delivered_orders\"], \"rows\":"
+ ],
+ "harness": {
+  "metrics": [
+   "average_review_score",
+   "delivered_orders",
+   "orders",
+   "delivered_orders_with_date",
+   "cancellation_rate"
+  ],
+  "mentioned": [
+   [
+    "order__status",
+    "delivered"
+   ]
+  ],
+  "examples": [
+   "What was the average review score for orders placed in 2018?",
+   "How many orders placed in March 2018 were delivered?"
+  ],
+  "context_chars": 1826
+ }
+}

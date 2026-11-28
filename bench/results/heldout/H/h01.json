@@ -1,0 +1,82 @@
+{
+ "question_id": "h01",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "41a5b0ce06f1f3e3",
+ "seconds": 1.4,
+ "final": {
+  "answer": "Revenue last quarter was 1706530.1.",
+  "columns": [
+   "revenue"
+  ],
+  "rows": [
+   [
+    1706530.1
+   ]
+  ]
+ },
+ "trace": [
+  {
+   "tool": "query_metrics",
+   "arguments": {
+    "end": "2018-09-30",
+    "metrics": [
+     "revenue"
+    ],
+    "start": "2018-07-01"
+   },
+   "result": {
+    "columns": [
+     "revenue"
+    ],
+    "rows": [
+     [
+      1706530.1
+     ]
+    ],
+    "truncated": false,
+    "sql": "SELECT\n  SUM(revenue) AS revenue\nFROM (\n  SELECT\n    orders_src_10000.status AS order__status\n    , subq_3.__revenue AS revenue\n  FROM (\n    SELECT\n      order_id AS order\n      , price AS __revenue\n    FROM \"olist\".\"main\".\"fct_order_items\" order_items_src_10000\n    WHERE DATE_TRUNC('day', purchased_at) BETWEEN '2018-07-01' AND '2018-09-30'\n  ) subq_3\n  LEFT OUTER JOIN\n    \"olist\".\"main\".\"fct_orders\" orders_src_10000\n  ON\n    subq_3.order = orders_src_10000.order_id\n) subq_8\nWHERE order__status = 'delivered'",
+    "definitions": {
+     "revenue": "Sum of item prices on delivered orders. Excludes freight. The default meaning of \"revenue\" and \"sales\"."
+    }
+   }
+  }
+ ],
+ "usage": {
+  "requests": 2,
+  "prompt_tokens": 2459,
+  "cached_tokens": 0,
+  "completion_tokens": 183
+ },
+ "checks": [
+  {
+   "final_before": {
+    "answer": "Revenue last quarter was 1706530.1.",
+    "columns": [
+     "revenue"
+    ],
+    "rows": [
+     [
+      1706530.1
+     ]
+    ]
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "harness": {
+  "metrics": [
+   "revenue",
+   "gross_merchandise_value",
+   "average_order_value",
+   "payments"
+  ],
+  "mentioned": [],
+  "examples": [
+   "What was revenue in the first quarter of 2018?",
+   "Top 5 product categories by revenue"
+  ],
+  "context_chars": 1634
+ }
+}

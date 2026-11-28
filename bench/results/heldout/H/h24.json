@@ -1,0 +1,100 @@
+{
+ "question_id": "h24",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "41a5b0ce06f1f3e3",
+ "seconds": 17.5,
+ "final": {
+  "answer": "The average review score for late deliveries to SP customers in 2018 was 2.5513937282229966.",
+  "columns": [
+   "average_review_score"
+  ],
+  "rows": [
+   [
+    2.5513937282229966
+   ]
+  ]
+ },
+ "trace": [
+  {
+   "tool": "query_metrics",
+   "arguments": {
+    "end": "2018-12-31",
+    "filters": [
+     {
+      "dimension": "order__is_late",
+      "operator": "=",
+      "value": true
+     },
+     {
+      "dimension": "order__state",
+      "operator": "=",
+      "value": "SP"
+     }
+    ],
+    "metrics": [
+     "average_review_score"
+    ],
+    "start": "2018-01-01"
+   },
+   "result": {
+    "columns": [
+     "average_review_score"
+    ],
+    "rows": [
+     [
+      2.5513937282229966
+     ]
+    ],
+    "truncated": false,
+    "sql": "SELECT\n  AVG(average_review_score) AS average_review_score\nFROM (\n  SELECT\n    state AS order__state\n    , is_late AS order__is_late\n    , review_score AS average_review_score\n  FROM \"olist\".\"main\".\"fct_orders\" orders_src_10000\n  WHERE DATE_TRUNC('day', purchased_at) BETWEEN '2018-01-01' AND '2018-12-31'\n) subq_4\nWHERE (order__is_late = true) AND (order__state = 'SP')",
+    "definitions": {
+     "average_review_score": "Average stars (1\u20135) over orders with a review, using the latest review per order."
+    }
+   }
+  }
+ ],
+ "usage": {
+  "requests": 2,
+  "prompt_tokens": 2568,
+  "cached_tokens": 1024,
+  "completion_tokens": 271
+ },
+ "checks": [
+  {
+   "final_before": {
+    "answer": "The average review score for late deliveries to SP customers in 2018 was 2.5513937282229966.",
+    "columns": [
+     "average_review_score"
+    ],
+    "rows": [
+     [
+      2.5513937282229966
+     ]
+    ]
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "harness": {
+  "metrics": [
+   "average_review_score",
+   "orders",
+   "late_orders",
+   "late_delivery_rate",
+   "average_delivery_days"
+  ],
+  "mentioned": [
+   [
+    "order__state",
+    "SP"
+   ]
+  ],
+  "examples": [
+   "What was the average review score for orders placed in 2018?",
+   "What was the average review score for health_beauty orders?"
+  ],
+  "context_chars": 1979
+ }
+}

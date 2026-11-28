@@ -1,0 +1,96 @@
+{
+ "question_id": "h10",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "41a5b0ce06f1f3e3",
+ "seconds": 23.7,
+ "final": {
+  "answer": "The product category with the highest freight charges in 2018 was bed_bath_table.",
+  "columns": [
+   "product__category",
+   "freight"
+  ],
+  "rows": [
+   [
+    "bed_bath_table",
+    111294.63
+   ]
+  ]
+ },
+ "trace": [
+  {
+   "tool": "query_metrics",
+   "arguments": {
+    "end": "2018-12-31",
+    "group_by": [
+     "product__category"
+    ],
+    "limit": 1,
+    "metrics": [
+     "freight"
+    ],
+    "order_by": [
+     "-freight"
+    ],
+    "start": "2018-01-01"
+   },
+   "result": {
+    "columns": [
+     "product__category",
+     "freight"
+    ],
+    "rows": [
+     [
+      "bed_bath_table",
+      111294.63
+     ]
+    ],
+    "truncated": false,
+    "sql": "SELECT\n  product__category\n  , SUM(freight) AS freight\nFROM (\n  SELECT\n    products_src_10000.category AS product__category\n    , orders_src_10000.status AS order__status\n    , subq_3.__freight AS freight\n  FROM (\n    SELECT\n      order_id AS order\n      , product_id AS product\n      , freight AS __freight\n    FROM \"olist\".\"main\".\"fct_order_items\" order_items_src_10000\n    WHERE DATE_TRUNC('day', purchased_at) BETWEEN '2018-01-01' AND '2018-12-31'\n  ) subq_3\n  LEFT OUTER JOIN\n    \"olist\".\"main\".\"dim_products\" products_src_10000\n  ON\n    subq_3.product = products_src_10000.product_id\n  LEFT OUTER JOIN\n    \"olist\".\"main\".\"fct_orders\" orders_src_10000\n  ON\n    subq_3.order = orders_src_10000.order_id\n) subq_10\nWHERE order__status = 'delivered'\nGROUP BY\n  product__category\nORDER BY freight DESC\nLIMIT 1",
+    "definitions": {
+     "freight": "Freight charged on items of delivered orders."
+    }
+   }
+  }
+ ],
+ "usage": {
+  "requests": 2,
+  "prompt_tokens": 2795,
+  "cached_tokens": 512,
+  "completion_tokens": 294
+ },
+ "checks": [
+  {
+   "final_before": {
+    "answer": "The product category with the highest freight charges in 2018 was bed_bath_table.",
+    "columns": [
+     "product__category",
+     "freight"
+    ],
+    "rows": [
+     [
+      "bed_bath_table",
+      111294.63
+     ]
+    ]
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "harness": {
+  "metrics": [
+   "orders_by_category",
+   "freight",
+   "gross_merchandise_value",
+   "average_order_value",
+   "payments"
+  ],
+  "mentioned": [],
+  "examples": [
+   "Which product category had the most canceled orders?",
+   "Top 5 product categories by revenue"
+  ],
+  "context_chars": 2254
+ }
+}

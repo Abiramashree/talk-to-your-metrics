@@ -1,0 +1,90 @@
+{
+ "question_id": "h13",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "41a5b0ce06f1f3e3",
+ "seconds": 1.7,
+ "final": {
+  "answer": "The average delivery time for late orders placed in 2018 was 32.14 days.",
+  "columns": [
+   "average_delivery_days"
+  ],
+  "rows": [
+   [
+    32.14320745463463
+   ]
+  ]
+ },
+ "trace": [
+  {
+   "tool": "query_metrics",
+   "arguments": {
+    "end": "2018-12-31",
+    "filters": [
+     {
+      "dimension": "order__is_late",
+      "operator": "=",
+      "value": true
+     }
+    ],
+    "metrics": [
+     "average_delivery_days"
+    ],
+    "start": "2018-01-01"
+   },
+   "result": {
+    "columns": [
+     "average_delivery_days"
+    ],
+    "rows": [
+     [
+      32.14320745463463
+     ]
+    ],
+    "truncated": false,
+    "sql": "SELECT\n  AVG(average_delivery_days) AS average_delivery_days\nFROM (\n  SELECT\n    is_late AS order__is_late\n    , delivery_days AS average_delivery_days\n  FROM \"olist\".\"main\".\"fct_orders\" orders_src_10000\n  WHERE DATE_TRUNC('day', purchased_at) BETWEEN '2018-01-01' AND '2018-12-31'\n) subq_4\nWHERE order__is_late = true",
+    "definitions": {
+     "average_delivery_days": "Calendar days from purchase date to delivery date, averaged over delivered orders with a delivery date."
+    }
+   }
+  }
+ ],
+ "usage": {
+  "requests": 2,
+  "prompt_tokens": 2437,
+  "cached_tokens": 0,
+  "completion_tokens": 247
+ },
+ "checks": [
+  {
+   "final_before": {
+    "answer": "The average delivery time for late orders placed in 2018 was 32.14 days.",
+    "columns": [
+     "average_delivery_days"
+    ],
+    "rows": [
+     [
+      32.14320745463463
+     ]
+    ]
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "harness": {
+  "metrics": [
+   "average_delivery_days",
+   "orders",
+   "late_orders",
+   "late_delivery_rate",
+   "average_order_value"
+  ],
+  "mentioned": [],
+  "examples": [
+   "What was the average review score for orders placed in 2018?",
+   "What is the overall late delivery rate?"
+  ],
+  "context_chars": 1767
+ }
+}

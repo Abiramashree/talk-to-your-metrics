@@ -1,0 +1,116 @@
+{
+ "question_id": "h20",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "41a5b0ce06f1f3e3",
+ "seconds": 23.5,
+ "final": {
+  "answer": "In 2018, there were 4,078 delivered orders that arrived late and 48,699 that arrived on time.",
+  "columns": [
+   "order__is_late",
+   "delivered_orders_with_date"
+  ],
+  "rows": [
+   [
+    false,
+    48699
+   ],
+   [
+    true,
+    4078
+   ]
+  ]
+ },
+ "trace": [
+  {
+   "tool": "query_metrics",
+   "arguments": {
+    "end": "2018-12-31",
+    "group_by": [
+     "order__is_late"
+    ],
+    "metrics": [
+     "delivered_orders_with_date"
+    ],
+    "start": "2018-01-01"
+   },
+   "result": {
+    "columns": [
+     "order__is_late",
+     "delivered_orders_with_date"
+    ],
+    "rows": [
+     [
+      false,
+      48699
+     ],
+     [
+      true,
+      4078
+     ],
+     [
+      null,
+      0
+     ]
+    ],
+    "truncated": false,
+    "sql": "SELECT\n  order__is_late\n  , SUM(__delivered_orders_with_date) AS delivered_orders_with_date\nFROM (\n  SELECT\n    is_late AS order__is_late\n    , case when has_delivery then 1 else 0 end AS __delivered_orders_with_date\n  FROM \"olist\".\"main\".\"fct_orders\" orders_src_10000\n  WHERE DATE_TRUNC('day', purchased_at) BETWEEN '2018-01-01' AND '2018-12-31'\n) subq_5\nGROUP BY\n  order__is_late\nORDER BY order__is_late",
+    "definitions": {
+     "delivered_orders_with_date": "Delivered orders that have a recorded delivery date (8 delivered orders lack one)."
+    }
+   }
+  }
+ ],
+ "usage": {
+  "requests": 1,
+  "prompt_tokens": 1178,
+  "cached_tokens": 0,
+  "completion_tokens": 295
+ },
+ "checks": [
+  {
+   "final_before": {
+    "answer": "In 2018, there were 4,078 delivered orders that arrived late and 48,699 that arrived on time.",
+    "columns": [
+     "order__is_late",
+     "delivered_orders_with_date"
+    ],
+    "rows": [
+     [
+      false,
+      48699
+     ],
+     [
+      true,
+      4078
+     ]
+    ]
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "rejected": [
+  "Tool call validation failed: tool call validation failed: attempted to call tool 'json' which was not in request.tools (you generated: {\"name\": \"json\", \"arguments\": {\"answer\":\"In 2018, there were 4,078 delivered orders that arrived late and 48,699 that arrived on time.\", \"columns\":[\"order__is_late\","
+ ],
+ "harness": {
+  "metrics": [
+   "delivered_orders",
+   "orders",
+   "late_orders",
+   "late_delivery_rate",
+   "delivered_orders_with_date"
+  ],
+  "mentioned": [
+   [
+    "order__status",
+    "delivered"
+   ]
+  ],
+  "examples": [
+   "How many orders placed in March 2018 were delivered?",
+   "How many delivered orders placed in 2018 were paid by boleto?"
+  ],
+  "context_chars": 2027
+ }
+}

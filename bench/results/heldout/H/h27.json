@@ -1,0 +1,43 @@
+{
+ "question_id": "h27",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "41a5b0ce06f1f3e3",
+ "seconds": 10.7,
+ "final": {
+  "cannot_answer": "No seller dimension is available for revenue metric"
+ },
+ "trace": [],
+ "usage": {
+  "requests": 0,
+  "prompt_tokens": 0,
+  "cached_tokens": 0,
+  "completion_tokens": 0
+ },
+ "checks": [
+  {
+   "final_before": {
+    "cannot_answer": "No seller dimension is available for revenue metric"
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "rejected": [
+  "Tool call validation failed: tool call validation failed: attempted to call tool 'JSON' which was not in request.tools (you generated: {\"name\": \"JSON\", \"arguments\": {\"cannot_answer\": \"No seller dimension is available for revenue metric\"}})"
+ ],
+ "harness": {
+  "metrics": [
+   "revenue",
+   "gross_merchandise_value",
+   "average_order_value",
+   "payments"
+  ],
+  "mentioned": [],
+  "examples": [
+   "What was revenue in the first quarter of 2018?",
+   "Which product category had the most canceled orders?"
+  ],
+  "context_chars": 1756
+ }
+}

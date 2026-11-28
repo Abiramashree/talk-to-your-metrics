@@ -1,0 +1,33 @@
+2026-11-27T13:08:07  start setup H held-out fingerprint 41a5b0ce06f1f3e3
+2026-11-27T13:08:08  h01  2 req  2459 in (0 cached)  183 out  1.4s  answered
+2026-11-27T13:08:10  h02  1 req  1080 in (0 cached)  146 out  1.6s  answered
+2026-11-27T13:08:12  h03  2 req  2419 in (0 cached)  221 out  1.7s  answered
+2026-11-27T13:08:30  h04  2 req  2275 in (0 cached)  143 out  18.4s  answered
+2026-11-27T13:08:48  h05  1 req  1118 in (512 cached)  197 out  17.9s  answered
+2026-11-27T13:09:08  h06  2 req  2422 in (0 cached)  253 out  20.5s  answered
+2026-11-27T13:09:32  h07  2 req  2772 in (0 cached)  352 out  24.0s  answered
+2026-11-27T13:09:53  h08  1 req  1240 in (512 cached)  223 out  21.0s  answered
+2026-11-27T13:10:16  h09  2 req  2693 in (0 cached)  303 out  22.7s  answered
+2026-11-27T13:10:40  h10  2 req  2795 in (512 cached)  294 out  23.7s  answered
+2026-11-27T13:10:55  h11  1 req  1105 in (512 cached)  180 out  15.2s  answered
+2026-11-27T13:11:17  h12  1 req  1123 in (0 cached)  192 out  21.7s  answered
+2026-11-27T13:11:26  stopped at h13: the daily model limit is used up; rerun later to continue
+2026-11-28T11:19:07  start setup H held-out fingerprint 41a5b0ce06f1f3e3
+2026-11-28T11:19:09  h13  2 req  2437 in (0 cached)  247 out  1.7s  answered
+2026-11-28T11:19:10  h14  2 req  2502 in (0 cached)  286 out  1.6s  answered
+2026-11-28T11:19:14  h15  1 req  1199 in (0 cached)  220 out  3.5s  answered
+2026-11-28T11:19:34  h16  1 req  1280 in (512 cached)  292 out  19.8s  answered
+2026-11-28T11:19:58  h17  1 req  1106 in (0 cached)  356 out  24.1s  answered
+2026-11-28T11:20:15  h18  2 req  2264 in (512 cached)  224 out  17.6s  answered
+2026-11-28T11:20:40  h19  1 req  1166 in (0 cached)  187 out  24.9s  answered
+2026-11-28T11:21:04  h20  1 req  1178 in (0 cached)  295 out  23.5s  answered
+2026-11-28T11:21:22  h21  1 req  1114 in (512 cached)  124 out  17.6s  answered
+2026-11-28T11:21:44  h22  2 req  2603 in (0 cached)  192 out  22.6s  answered
+2026-11-28T11:22:04  h23  2 req  2347 in (0 cached)  131 out  19.5s  answered
+2026-11-28T11:22:21  h24  2 req  2568 in (1024 cached)  271 out  17.5s  answered
+2026-11-28T11:22:27  h25  0 req  0 in (0 cached)  0 out  5.8s  answered
+2026-11-28T11:22:38  h26  0 req  0 in (0 cached)  0 out  11.0s  answered
+2026-11-28T11:22:49  h27  0 req  0 in (0 cached)  0 out  10.7s  answered
+2026-11-28T11:22:59  h28  0 req  0 in (0 cached)  0 out  10.6s  answered
+2026-11-28T11:23:16  h29  2 req  2533 in (1280 cached)  133 out  16.4s  answered
+2026-11-28T11:23:31  h30  1 req  1152 in (512 cached)  164 out  15.6s  answered

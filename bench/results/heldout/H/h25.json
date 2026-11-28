@@ -1,0 +1,44 @@
+{
+ "question_id": "h25",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "41a5b0ce06f1f3e3",
+ "seconds": 5.8,
+ "final": {
+  "cannot_answer": "cancellation_rate cannot be grouped by payment type"
+ },
+ "trace": [],
+ "usage": {
+  "requests": 0,
+  "prompt_tokens": 0,
+  "cached_tokens": 0,
+  "completion_tokens": 0
+ },
+ "checks": [
+  {
+   "final_before": {
+    "cannot_answer": "cancellation_rate cannot be grouped by payment type"
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "rejected": [
+  "Tool call validation failed: tool call validation failed: attempted to call tool 'json' which was not in request.tools (you generated: {\"name\": \"json\", \"arguments\": {\"cannot_answer\": \"cancellation_rate cannot be grouped by payment type\"}})"
+ ],
+ "harness": {
+  "metrics": [
+   "cancellation_rate",
+   "orders_by_payment_type",
+   "payments",
+   "canceled_orders",
+   "late_delivery_rate"
+  ],
+  "mentioned": [],
+  "examples": [
+   "Delivered orders by payment type in 2018",
+   "What is the cancellation rate for health_beauty?"
+  ],
+  "context_chars": 2308
+ }
+}

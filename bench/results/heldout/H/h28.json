@@ -1,0 +1,44 @@
+{
+ "question_id": "h28",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "41a5b0ce06f1f3e3",
+ "seconds": 10.6,
+ "final": {
+  "cannot_answer": "No metric provides revenue broken down by first-time customers"
+ },
+ "trace": [],
+ "usage": {
+  "requests": 0,
+  "prompt_tokens": 0,
+  "cached_tokens": 0,
+  "completion_tokens": 0
+ },
+ "checks": [
+  {
+   "final_before": {
+    "cannot_answer": "No metric provides revenue broken down by first-time customers"
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "rejected": [
+  "Tool call validation failed: tool call validation failed: attempted to call tool 'JSON' which was not in request.tools (you generated: {\"name\": \"JSON\", \"arguments\": {\"cannot_answer\": \"No metric provides revenue broken down by first-time customers\"}})"
+ ],
+ "harness": {
+  "metrics": [
+   "new_customers",
+   "revenue",
+   "customers",
+   "repeat_customer_rate",
+   "late_delivery_rate"
+  ],
+  "mentioned": [],
+  "examples": [
+   "What was revenue in the first quarter of 2018?",
+   "How many repeat customers are there in S\u00e3o Paulo state?"
+  ],
+  "context_chars": 1800
+ }
+}

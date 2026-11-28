@@ -1,0 +1,116 @@
+{
+ "question_id": "h22",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "41a5b0ce06f1f3e3",
+ "seconds": 22.6,
+ "final": {
+  "answer": "Freight by month for Q1\u202f2018:",
+  "columns": [
+   "metric_time__month",
+   "freight"
+  ],
+  "rows": [
+   [
+    "2018-01-01",
+    153242.46
+   ],
+   [
+    "2018-02-01",
+    139731.28
+   ],
+   [
+    "2018-03-01",
+    167241.99
+   ]
+  ]
+ },
+ "trace": [
+  {
+   "tool": "query_metrics",
+   "arguments": {
+    "end": "2018-03-31",
+    "group_by": [
+     "metric_time__month"
+    ],
+    "metrics": [
+     "freight"
+    ],
+    "start": "2018-01-01"
+   },
+   "result": {
+    "columns": [
+     "metric_time__month",
+     "freight"
+    ],
+    "rows": [
+     [
+      "2018-01-01",
+      153242.46
+     ],
+     [
+      "2018-02-01",
+      139731.28
+     ],
+     [
+      "2018-03-01",
+      167241.99
+     ]
+    ],
+    "truncated": false,
+    "sql": "SELECT\n  metric_time__month\n  , SUM(freight) AS freight\nFROM (\n  SELECT\n    subq_3.metric_time__month AS metric_time__month\n    , orders_src_10000.status AS order__status\n    , subq_3.__freight AS freight\n  FROM (\n    SELECT\n      DATE_TRUNC('month', purchased_at) AS metric_time__month\n      , order_id AS order\n      , freight AS __freight\n    FROM \"olist\".\"main\".\"fct_order_items\" order_items_src_10000\n    WHERE DATE_TRUNC('day', purchased_at) BETWEEN '2018-01-01' AND '2018-03-31'\n  ) subq_3\n  LEFT OUTER JOIN\n    \"olist\".\"main\".\"fct_orders\" orders_src_10000\n  ON\n    subq_3.order = orders_src_10000.order_id\n) subq_8\nWHERE order__status = 'delivered'\nGROUP BY\n  metric_time__month\nORDER BY metric_time__month",
+    "definitions": {
+     "freight": "Freight charged on items of delivered orders."
+    }
+   }
+  }
+ ],
+ "usage": {
+  "requests": 2,
+  "prompt_tokens": 2603,
+  "cached_tokens": 0,
+  "completion_tokens": 192
+ },
+ "checks": [
+  {
+   "final_before": {
+    "answer": "Freight by month for Q1\u202f2018:",
+    "columns": [
+     "metric_time__month",
+     "freight"
+    ],
+    "rows": [
+     [
+      "2018-01-01",
+      153242.46
+     ],
+     [
+      "2018-02-01",
+      139731.28
+     ],
+     [
+      "2018-03-01",
+      167241.99
+     ]
+    ]
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "harness": {
+  "metrics": [
+   "freight",
+   "new_customers",
+   "gross_merchandise_value",
+   "average_order_value",
+   "payments"
+  ],
+  "mentioned": [],
+  "examples": [
+   "What was revenue in the first quarter of 2018?",
+   "How many orders placed in March 2018 were delivered?"
+  ],
+  "context_chars": 1748
+ }
+}

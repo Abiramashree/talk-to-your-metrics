@@ -1,0 +1,90 @@
+{
+ "question_id": "h14",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "41a5b0ce06f1f3e3",
+ "seconds": 1.6,
+ "final": {
+  "answer": "Revenue from customers outside S\u00e3o Paulo state in 2018 was 7,218,125.12.",
+  "columns": [
+   "revenue"
+  ],
+  "rows": [
+   [
+    7218125.12
+   ]
+  ]
+ },
+ "trace": [
+  {
+   "tool": "query_metrics",
+   "arguments": {
+    "end": "2018-12-31",
+    "filters": [
+     {
+      "dimension": "order__state",
+      "operator": "!=",
+      "value": "S\u00e3o Paulo"
+     }
+    ],
+    "metrics": [
+     "revenue"
+    ],
+    "start": "2018-01-01"
+   },
+   "result": {
+    "columns": [
+     "revenue"
+    ],
+    "rows": [
+     [
+      7218125.12
+     ]
+    ],
+    "truncated": false,
+    "sql": "SELECT\n  SUM(revenue) AS revenue\nFROM (\n  SELECT\n    orders_src_10000.status AS order__status\n    , orders_src_10000.state AS order__state\n    , subq_3.__revenue AS revenue\n  FROM (\n    SELECT\n      order_id AS order\n      , price AS __revenue\n    FROM \"olist\".\"main\".\"fct_order_items\" order_items_src_10000\n    WHERE DATE_TRUNC('day', purchased_at) BETWEEN '2018-01-01' AND '2018-12-31'\n  ) subq_3\n  LEFT OUTER JOIN\n    \"olist\".\"main\".\"fct_orders\" orders_src_10000\n  ON\n    subq_3.order = orders_src_10000.order_id\n) subq_8\nWHERE (order__status = 'delivered') AND (order__state != 'S\u00e3o Paulo')",
+    "definitions": {
+     "revenue": "Sum of item prices on delivered orders. Excludes freight. The default meaning of \"revenue\" and \"sales\"."
+    }
+   }
+  }
+ ],
+ "usage": {
+  "requests": 2,
+  "prompt_tokens": 2502,
+  "cached_tokens": 0,
+  "completion_tokens": 286
+ },
+ "checks": [
+  {
+   "final_before": {
+    "answer": "Revenue from customers outside S\u00e3o Paulo state in 2018 was 7,218,125.12.",
+    "columns": [
+     "revenue"
+    ],
+    "rows": [
+     [
+      7218125.12
+     ]
+    ]
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "harness": {
+  "metrics": [
+   "revenue",
+   "customers",
+   "new_customers",
+   "repeat_customer_rate",
+   "repeat_customers"
+  ],
+  "mentioned": [],
+  "examples": [
+   "How many repeat customers are there in S\u00e3o Paulo state?",
+   "What was revenue in the first quarter of 2018?"
+  ],
+  "context_chars": 1642
+ }
+}

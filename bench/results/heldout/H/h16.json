@@ -1,0 +1,152 @@
+{
+ "question_id": "h16",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "41a5b0ce06f1f3e3",
+ "seconds": 19.8,
+ "final": {
+  "answer": "13 orders were canceled in PR, 13 in RS, and 8 in SC in 2018.",
+  "columns": [
+   "order__state",
+   "canceled_orders"
+  ],
+  "rows": [
+   [
+    "PR",
+    13
+   ],
+   [
+    "RS",
+    13
+   ],
+   [
+    "SC",
+    8
+   ]
+  ]
+ },
+ "trace": [
+  {
+   "tool": "query_metrics",
+   "arguments": {
+    "end": "2018-12-31",
+    "filters": [
+     {
+      "dimension": "order__state",
+      "operator": "in",
+      "value": [
+       "PR",
+       "SC",
+       "RS"
+      ]
+     },
+     {
+      "dimension": "order__status",
+      "operator": "=",
+      "value": "canceled"
+     }
+    ],
+    "group_by": [
+     "order__state"
+    ],
+    "metrics": [
+     "canceled_orders"
+    ],
+    "start": "2018-01-01"
+   },
+   "result": {
+    "columns": [
+     "order__state",
+     "canceled_orders"
+    ],
+    "rows": [
+     [
+      "PR",
+      13
+     ],
+     [
+      "RS",
+      13
+     ],
+     [
+      "SC",
+      8
+     ]
+    ],
+    "truncated": false,
+    "sql": "SELECT\n  order__state\n  , SUM(canceled_orders) AS canceled_orders\nFROM (\n  SELECT\n    status AS order__status\n    , state AS order__state\n    , CASE WHEN order_id IS NOT NULL THEN 1 ELSE 0 END AS canceled_orders\n  FROM \"olist\".\"main\".\"fct_orders\" orders_src_10000\n  WHERE DATE_TRUNC('day', purchased_at) BETWEEN '2018-01-01' AND '2018-12-31'\n) subq_4\nWHERE (\n  order__status = 'canceled'\n) AND (\n  order__state in ('PR', 'SC', 'RS')\n)\nGROUP BY\n  order__state\nORDER BY order__state",
+    "definitions": {
+     "canceled_orders": "Orders with status canceled."
+    }
+   }
+  }
+ ],
+ "usage": {
+  "requests": 1,
+  "prompt_tokens": 1280,
+  "cached_tokens": 512,
+  "completion_tokens": 292
+ },
+ "checks": [
+  {
+   "final_before": {
+    "answer": "13 orders were canceled in PR, 13 in RS, and 8 in SC in 2018.",
+    "columns": [
+     "order__state",
+     "canceled_orders"
+    ],
+    "rows": [
+     [
+      "PR",
+      13
+     ],
+     [
+      "RS",
+      13
+     ],
+     [
+      "SC",
+      8
+     ]
+    ]
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "rejected": [
+  "Tool call validation failed: tool call validation failed: attempted to call tool 'json' which was not in request.tools (you generated: {\"name\": \"json\", \"arguments\": {\"answer\":\"13 orders were canceled in PR, 13 in RS, and 8 in SC in 2018.\", \"columns\":[\"order__state\",\"canceled_orders\"], \"rows\":[[\"PR\","
+ ],
+ "harness": {
+  "metrics": [
+   "orders",
+   "canceled_orders",
+   "orders_by_category",
+   "cancellation_rate",
+   "orders_by_payment_type"
+  ],
+  "mentioned": [
+   [
+    "order__state",
+    "PR"
+   ],
+   [
+    "order__state",
+    "RS"
+   ],
+   [
+    "order__state",
+    "SC"
+   ],
+   [
+    "order__status",
+    "canceled"
+   ]
+  ],
+  "examples": [
+   "Canceled orders by state",
+   "Which product category had the most canceled orders?"
+  ],
+  "context_chars": 2555
+ }
+}

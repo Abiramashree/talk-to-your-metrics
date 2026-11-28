@@ -1,0 +1,110 @@
+{
+ "question_id": "h08",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "41a5b0ce06f1f3e3",
+ "seconds": 21.0,
+ "final": {
+  "answer": "There were 4,844 delivered orders in 2018 that included a bed_bath_table item.",
+  "columns": [
+   "orders_by_category"
+  ],
+  "rows": [
+   [
+    4844
+   ]
+  ]
+ },
+ "trace": [
+  {
+   "tool": "query_metrics",
+   "arguments": {
+    "end": "2018-12-31",
+    "filters": [
+     {
+      "dimension": "order__status",
+      "operator": "=",
+      "value": "delivered"
+     },
+     {
+      "dimension": "product__category",
+      "operator": "=",
+      "value": "bed_bath_table"
+     }
+    ],
+    "group_by": null,
+    "limit": null,
+    "metrics": [
+     "orders_by_category"
+    ],
+    "order_by": null,
+    "start": "2018-01-01"
+   },
+   "result": {
+    "columns": [
+     "orders_by_category"
+    ],
+    "rows": [
+     [
+      4844
+     ]
+    ],
+    "truncated": false,
+    "sql": "SELECT\n  COUNT(DISTINCT orders_by_category) AS orders_by_category\nFROM (\n  SELECT\n    products_src_10000.category AS product__category\n    , orders_src_10000.status AS order__status\n    , subq_3.__orders_by_category AS orders_by_category\n  FROM (\n    SELECT\n      order_id AS order\n      , product_id AS product\n      , order_id AS __orders_by_category\n    FROM \"olist\".\"main\".\"fct_order_items\" order_items_src_10000\n    WHERE DATE_TRUNC('day', purchased_at) BETWEEN '2018-01-01' AND '2018-12-31'\n  ) subq_3\n  LEFT OUTER JOIN\n    \"olist\".\"main\".\"dim_products\" products_src_10000\n  ON\n    subq_3.product = products_src_10000.product_id\n  LEFT OUTER JOIN\n    \"olist\".\"main\".\"fct_orders\" orders_src_10000\n  ON\n    subq_3.order = orders_src_10000.order_id\n) subq_10\nWHERE (\n  order__status = 'delivered'\n) AND (\n  product__category = 'bed_bath_table'\n)",
+    "definitions": {
+     "orders_by_category": "Orders that contain at least one item of the product category, any status; filter order__status for canceled or delivered ones. An order with items in two categories counts in both, so categories add up to more than all orders. Orders with no items (mostly canceled or unavailable ones) have no category and are not counted."
+    }
+   }
+  }
+ ],
+ "usage": {
+  "requests": 1,
+  "prompt_tokens": 1240,
+  "cached_tokens": 512,
+  "completion_tokens": 223
+ },
+ "checks": [
+  {
+   "final_before": {
+    "answer": "There were 4,844 delivered orders in 2018 that included a bed_bath_table item.",
+    "columns": [
+     "orders_by_category"
+    ],
+    "rows": [
+     [
+      4844
+     ]
+    ]
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "rejected": [
+  "Tool call validation failed: tool call validation failed: attempted to call tool 'JSON' which was not in request.tools (you generated: {\"name\": \"JSON\", \"arguments\": {\"answer\": \"There were 4,844 delivered orders in 2018 that included a bed_bath_table item.\", \"columns\": [\"orders_by_category\"], \"rows\":"
+ ],
+ "harness": {
+  "metrics": [
+   "delivered_orders",
+   "orders",
+   "revenue",
+   "orders_by_category",
+   "delivered_orders_with_date"
+  ],
+  "mentioned": [
+   [
+    "order__status",
+    "delivered"
+   ],
+   [
+    "product__category",
+    "bed_bath_table"
+   ]
+  ],
+  "examples": [
+   "How many orders placed in March 2018 were delivered?",
+   "How many delivered orders placed in 2018 were paid by boleto?"
+  ],
+  "context_chars": 2313
+ }
+}

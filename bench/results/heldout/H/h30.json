@@ -1,0 +1,44 @@
+{
+ "question_id": "h30",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "41a5b0ce06f1f3e3",
+ "seconds": 15.6,
+ "final": {
+  "cannot_answer": "No churn metric is available in the dataset"
+ },
+ "trace": [],
+ "usage": {
+  "requests": 1,
+  "prompt_tokens": 1152,
+  "cached_tokens": 512,
+  "completion_tokens": 164
+ },
+ "checks": [
+  {
+   "final_before": {
+    "cannot_answer": "No churn metric is available in the dataset"
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "rejected": [
+  "Tool choice is required, but model did not call a tool (you generated: {\"cannot_answer\": \"No churn metric is available in the dataset\"})"
+ ],
+ "harness": {
+  "metrics": [
+   "repeat_customer_rate",
+   "customers",
+   "cancellation_rate",
+   "late_delivery_rate",
+   "new_customers"
+  ],
+  "mentioned": [],
+  "examples": [
+   "How many repeat customers are there in S\u00e3o Paulo state?",
+   "What is the cancellation rate for health_beauty?"
+  ],
+  "context_chars": 1820
+ }
+}

@@ -131,3 +131,16 @@ async def test_a_harness_run_records_its_checks_and_counts_a_caught_answer(tmp_p
     assert runs["h01"]["checks"][0]["found"] == ["dates"] and runs["h01"]["harness"]["metrics"][0] == "revenue"
     s = score_heldout.summarise(run_heldout.questions(), GOLD, runs, None, execute)
     assert s["correct"] == 1 and s["checks"] == {"fired": 1, "caught": 1, "broke": 0, "by_check": {"dates": 1}}
+
+
+def test_rejected_requests_are_counted_and_excluded_from_the_token_comparison(execute):
+    q = run_heldout.questions(["h23"])
+    ok = {"final": {"answer": "x", "columns": [], "rows": GOLD["h23"]}, "trace": [],
+          "usage": {"requests": 2, "prompt_tokens": 2000, "completion_tokens": 100}}
+    a = score_heldout.summarise(q, GOLD, {"h23": ok}, None, execute)
+    b = score_heldout.summarise(q, GOLD, {"h23": {**ok, "rejected": ["json tool"],
+                                                  "usage": {"requests": 1, "prompt_tokens": 900, "completion_tokens": 50}}},
+                                None, execute)
+    assert (a["mean_requests"], b["mean_requests"], b["rejected_requests"]) == (2, 2, 1)
+    assert score_heldout.paired_tokens(a, b) == {"questions": 0}
+    assert score_heldout.paired_tokens(a, a) == {"questions": 1, "ids": ["h23"], "a": 2100, "b": 2100}

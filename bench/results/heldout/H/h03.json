@@ -1,0 +1,83 @@
+{
+ "question_id": "h03",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "41a5b0ce06f1f3e3",
+ "seconds": 1.7,
+ "final": {
+  "answer": "The late delivery rate in the first half of 2018 was 0.08634219021604171.",
+  "columns": [
+   "late_delivery_rate"
+  ],
+  "rows": [
+   [
+    0.08634219021604171
+   ]
+  ]
+ },
+ "trace": [
+  {
+   "tool": "query_metrics",
+   "arguments": {
+    "end": "2018-06-30",
+    "metrics": [
+     "late_delivery_rate"
+    ],
+    "start": "2018-01-01"
+   },
+   "result": {
+    "columns": [
+     "late_delivery_rate"
+    ],
+    "rows": [
+     [
+      0.08634219021604171
+     ]
+    ],
+    "truncated": false,
+    "sql": "SELECT\n  CAST(SUM(case when is_late then 1 else 0 end) AS DOUBLE) / CAST(NULLIF(SUM(case when has_delivery then 1 else 0 end), 0) AS DOUBLE) AS late_delivery_rate\nFROM \"olist\".\"main\".\"fct_orders\" orders_src_10000\nWHERE DATE_TRUNC('day', purchased_at) BETWEEN '2018-01-01' AND '2018-06-30'",
+    "definitions": {
+     "late_delivery_rate": "Late orders divided by delivered orders with a delivery date. Late means delivered after the estimated date, compared as dates. A fraction between 0 and 1."
+    }
+   }
+  }
+ ],
+ "usage": {
+  "requests": 2,
+  "prompt_tokens": 2419,
+  "cached_tokens": 0,
+  "completion_tokens": 221
+ },
+ "checks": [
+  {
+   "final_before": {
+    "answer": "The late delivery rate in the first half of 2018 was 0.08634219021604171.",
+    "columns": [
+     "late_delivery_rate"
+    ],
+    "rows": [
+     [
+      0.08634219021604171
+     ]
+    ]
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "harness": {
+  "metrics": [
+   "late_delivery_rate",
+   "late_orders",
+   "cancellation_rate",
+   "repeat_customer_rate",
+   "new_customers"
+  ],
+  "mentioned": [],
+  "examples": [
+   "What is the overall late delivery rate?",
+   "What was revenue in the first quarter of 2018?"
+  ],
+  "context_chars": 1758
+ }
+}

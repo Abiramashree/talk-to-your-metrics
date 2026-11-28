@@ -1,0 +1,120 @@
+{
+ "question_id": "h09",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "41a5b0ce06f1f3e3",
+ "seconds": 22.7,
+ "final": {
+  "answer": "The top 3 payment types by number of orders in 2017 were credit_card, boleto, and voucher.",
+  "columns": [
+   "payment__payment_type",
+   "orders_by_payment_type"
+  ],
+  "rows": [
+   [
+    "credit_card",
+    34415
+   ],
+   [
+    "boleto",
+    9508
+   ],
+   [
+    "voucher",
+    1925
+   ]
+  ]
+ },
+ "trace": [
+  {
+   "tool": "query_metrics",
+   "arguments": {
+    "end": "2017-12-31",
+    "group_by": [
+     "payment__payment_type"
+    ],
+    "limit": 3,
+    "metrics": [
+     "orders_by_payment_type"
+    ],
+    "order_by": [
+     "-orders_by_payment_type"
+    ],
+    "start": "2017-01-01"
+   },
+   "result": {
+    "columns": [
+     "payment__payment_type",
+     "orders_by_payment_type"
+    ],
+    "rows": [
+     [
+      "credit_card",
+      34415
+     ],
+     [
+      "boleto",
+      9508
+     ],
+     [
+      "voucher",
+      1925
+     ]
+    ],
+    "truncated": false,
+    "sql": "SELECT\n  payment_type AS payment__payment_type\n  , COUNT(DISTINCT order_id) AS orders_by_payment_type\nFROM \"olist\".\"main\".\"fct_payments\" payments_src_10000\nWHERE DATE_TRUNC('day', purchased_at) BETWEEN '2017-01-01' AND '2017-12-31'\nGROUP BY\n  payment_type\nORDER BY orders_by_payment_type DESC\nLIMIT 3",
+    "definitions": {
+     "orders_by_payment_type": "Orders that used the payment type, any status; filter order__status for canceled or delivered ones. An order paid two ways (for example a voucher plus a card) counts in both, so payment types add up to more than all orders."
+    }
+   }
+  }
+ ],
+ "usage": {
+  "requests": 2,
+  "prompt_tokens": 2693,
+  "cached_tokens": 0,
+  "completion_tokens": 303
+ },
+ "checks": [
+  {
+   "final_before": {
+    "answer": "The top 3 payment types by number of orders in 2017 were credit_card, boleto, and voucher.",
+    "columns": [
+     "payment__payment_type",
+     "orders_by_payment_type"
+    ],
+    "rows": [
+     [
+      "credit_card",
+      34415
+     ],
+     [
+      "boleto",
+      9508
+     ],
+     [
+      "voucher",
+      1925
+     ]
+    ]
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "harness": {
+  "metrics": [
+   "orders_by_payment_type",
+   "orders",
+   "payments",
+   "average_order_value",
+   "canceled_orders"
+  ],
+  "mentioned": [],
+  "examples": [
+   "Delivered orders by payment type in 2018",
+   "How many orders placed in 2017 included something from computers_accessories?"
+  ],
+  "context_chars": 2166
+ }
+}

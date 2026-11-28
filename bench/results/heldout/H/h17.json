@@ -1,0 +1,99 @@
+{
+ "question_id": "h17",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "41a5b0ce06f1f3e3",
+ "seconds": 24.1,
+ "final": {
+  "answer": "Alabama had the highest late delivery rate in 2018.",
+  "columns": [
+   "order__state",
+   "late_delivery_rate"
+  ],
+  "rows": [
+   [
+    "AL",
+    0.2222222222222222
+   ]
+  ]
+ },
+ "trace": [
+  {
+   "tool": "query_metrics",
+   "arguments": {
+    "end": "2018-12-31",
+    "group_by": [
+     "order__state"
+    ],
+    "limit": 1,
+    "metrics": [
+     "late_delivery_rate"
+    ],
+    "order_by": [
+     "-late_delivery_rate"
+    ],
+    "start": "2018-01-01"
+   },
+   "result": {
+    "columns": [
+     "order__state",
+     "late_delivery_rate"
+    ],
+    "rows": [
+     [
+      "AL",
+      0.2222222222222222
+     ]
+    ],
+    "truncated": false,
+    "sql": "SELECT\n  order__state\n  , CAST(late_orders AS DOUBLE) / CAST(NULLIF(delivered_orders_with_date, 0) AS DOUBLE) AS late_delivery_rate\nFROM (\n  SELECT\n    order__state\n    , SUM(__late_orders) AS late_orders\n    , SUM(__delivered_orders_with_date) AS delivered_orders_with_date\n  FROM (\n    SELECT\n      state AS order__state\n      , case when is_late then 1 else 0 end AS __late_orders\n      , case when has_delivery then 1 else 0 end AS __delivered_orders_with_date\n    FROM \"olist\".\"main\".\"fct_orders\" orders_src_10000\n    WHERE DATE_TRUNC('day', purchased_at) BETWEEN '2018-01-01' AND '2018-12-31'\n  ) subq_6\n  GROUP BY\n    order__state\n) subq_8\nORDER BY late_delivery_rate DESC\nLIMIT 1",
+    "definitions": {
+     "late_delivery_rate": "Late orders divided by delivered orders with a delivery date. Late means delivered after the estimated date, compared as dates. A fraction between 0 and 1."
+    }
+   }
+  }
+ ],
+ "usage": {
+  "requests": 1,
+  "prompt_tokens": 1106,
+  "cached_tokens": 0,
+  "completion_tokens": 356
+ },
+ "checks": [
+  {
+   "final_before": {
+    "answer": "Alabama had the highest late delivery rate in 2018.",
+    "columns": [
+     "order__state",
+     "late_delivery_rate"
+    ],
+    "rows": [
+     [
+      "AL",
+      0.2222222222222222
+     ]
+    ]
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "rejected": [
+  "Tool call validation failed: tool call validation failed: attempted to call tool 'json' which was not in request.tools (you generated: {\"name\": \"json\", \"arguments\": {\"answer\": \"Alabama had the highest late delivery rate in 2018.\", \"columns\": [\"order__state\", \"late_delivery_rate\"], \"rows\": [[\"AL\", 0."
+ ],
+ "harness": {
+  "metrics": [
+   "late_delivery_rate",
+   "late_orders",
+   "cancellation_rate",
+   "repeat_customer_rate",
+   "average_delivery_days"
+  ],
+  "mentioned": [],
+  "examples": [
+   "What is the overall late delivery rate?",
+   "What is the cancellation rate for health_beauty?"
+  ],
+  "context_chars": 1888
+ }
+}

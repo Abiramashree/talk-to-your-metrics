@@ -1,0 +1,155 @@
+{
+ "question_id": "h21",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "41a5b0ce06f1f3e3",
+ "seconds": 17.6,
+ "final": {
+  "answer": "Orders placed in 2017 broken down by review score.",
+  "columns": [
+   "order__review_score",
+   "orders"
+  ],
+  "rows": [
+   [
+    1,
+    5014
+   ],
+   [
+    2,
+    1455
+   ],
+   [
+    3,
+    3784
+   ],
+   [
+    4,
+    8829
+   ],
+   [
+    5,
+    25632
+   ],
+   [
+    null,
+    387
+   ]
+  ]
+ },
+ "trace": [
+  {
+   "tool": "query_metrics",
+   "arguments": {
+    "end": "2017-12-31",
+    "group_by": [
+     "order__review_score"
+    ],
+    "metrics": [
+     "orders"
+    ],
+    "start": "2017-01-01"
+   },
+   "result": {
+    "columns": [
+     "order__review_score",
+     "orders"
+    ],
+    "rows": [
+     [
+      1,
+      5014
+     ],
+     [
+      2,
+      1455
+     ],
+     [
+      3,
+      3784
+     ],
+     [
+      4,
+      8829
+     ],
+     [
+      5,
+      25632
+     ],
+     [
+      null,
+      387
+     ]
+    ],
+    "truncated": false,
+    "sql": "SELECT\n  order__review_score\n  , SUM(__orders) AS orders\nFROM (\n  SELECT\n    review_score AS order__review_score\n    , CASE WHEN order_id IS NOT NULL THEN 1 ELSE 0 END AS __orders\n  FROM \"olist\".\"main\".\"fct_orders\" orders_src_10000\n  WHERE DATE_TRUNC('day', purchased_at) BETWEEN '2017-01-01' AND '2017-12-31'\n) subq_5\nGROUP BY\n  order__review_score\nORDER BY order__review_score",
+    "definitions": {
+     "orders": "Orders placed, any status. Includes canceled and undelivered orders."
+    }
+   }
+  }
+ ],
+ "usage": {
+  "requests": 1,
+  "prompt_tokens": 1114,
+  "cached_tokens": 512,
+  "completion_tokens": 124
+ },
+ "checks": [
+  {
+   "final_before": {
+    "answer": "Orders placed in 2017 broken down by review score.",
+    "columns": [
+     "order__review_score",
+     "orders"
+    ],
+    "rows": [
+     [
+      1,
+      5014
+     ],
+     [
+      2,
+      1455
+     ],
+     [
+      3,
+      3784
+     ],
+     [
+      4,
+      8829
+     ],
+     [
+      5,
+      25632
+     ],
+     [
+      null,
+      387
+     ]
+    ]
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "rejected": [
+  "Tool call validation failed: tool call validation failed: attempted to call tool 'json' which was not in request.tools (you generated: {\"name\": \"json\", \"arguments\": {\"answer\":\"Orders placed in 2017 broken down by review score.\", \"columns\":[\"order__review_score\",\"orders\"], \"rows\":[[1,5014],[2,1455],["
+ ],
+ "harness": {
+  "metrics": [
+   "average_review_score",
+   "orders",
+   "cancellation_rate",
+   "average_order_value",
+   "canceled_orders"
+  ],
+  "mentioned": [],
+  "examples": [
+   "What was the average review score for orders placed in 2018?",
+   "How many orders placed in 2017 included something from computers_accessories?"
+  ],
+  "context_chars": 1770
+ }
+}

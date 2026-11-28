@@ -1,0 +1,124 @@
+{
+ "question_id": "h06",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "41a5b0ce06f1f3e3",
+ "seconds": 20.5,
+ "final": {
+  "answer": "GMV by quarter for 2017",
+  "columns": [
+   "metric_time__quarter",
+   "gross_merchandise_value"
+  ],
+  "rows": [
+   [
+    "2017-01-01",
+    813052.64
+   ],
+   [
+    "2017-04-01",
+    1447714.17
+   ],
+   [
+    "2017-07-01",
+    1913208.93
+   ],
+   [
+    "2017-10-01",
+    2747559.5
+   ]
+  ]
+ },
+ "trace": [
+  {
+   "tool": "query_metrics",
+   "arguments": {
+    "end": "2017-12-31",
+    "group_by": [
+     "metric_time__quarter"
+    ],
+    "metrics": [
+     "gross_merchandise_value"
+    ],
+    "start": "2017-01-01"
+   },
+   "result": {
+    "columns": [
+     "metric_time__quarter",
+     "gross_merchandise_value"
+    ],
+    "rows": [
+     [
+      "2017-01-01",
+      813052.64
+     ],
+     [
+      "2017-04-01",
+      1447714.17
+     ],
+     [
+      "2017-07-01",
+      1913208.93
+     ],
+     [
+      "2017-10-01",
+      2747559.5
+     ]
+    ],
+    "truncated": false,
+    "sql": "SELECT\n  metric_time__quarter\n  , revenue + freight AS gross_merchandise_value\nFROM (\n  SELECT\n    metric_time__quarter\n    , SUM(revenue) AS revenue\n    , SUM(freight) AS freight\n  FROM (\n    SELECT\n      subq_4.metric_time__quarter AS metric_time__quarter\n      , orders_src_10000.status AS order__status\n      , subq_4.__freight AS freight\n      , subq_4.__revenue AS revenue\n    FROM (\n      SELECT\n        DATE_TRUNC('quarter', purchased_at) AS metric_time__quarter\n        , order_id AS order\n        , freight AS __freight\n        , price AS __revenue\n      FROM \"olist\".\"main\".\"fct_order_items\" order_items_src_10000\n      WHERE DATE_TRUNC('day', purchased_at) BETWEEN '2017-01-01' AND '2017-12-31'\n    ) subq_4\n    LEFT OUTER JOIN\n      \"olist\".\"main\".\"fct_orders\" orders_src_10000\n    ON\n      subq_4.order = orders_src_10000.order_id\n  ) subq_9\n  WHERE order__status = 'delivered'\n  GROUP BY\n    metric_time__quarter\n) subq_13\nORDER BY metric_time__quarter",
+    "definitions": {
+     "gross_merchandise_value": "Revenue plus freight on delivered orders."
+    }
+   }
+  }
+ ],
+ "usage": {
+  "requests": 2,
+  "prompt_tokens": 2422,
+  "cached_tokens": 0,
+  "completion_tokens": 253
+ },
+ "checks": [
+  {
+   "final_before": {
+    "answer": "GMV by quarter for 2017",
+    "columns": [
+     "metric_time__quarter",
+     "gross_merchandise_value"
+    ],
+    "rows": [
+     [
+      "2017-01-01",
+      813052.64
+     ],
+     [
+      "2017-04-01",
+      1447714.17
+     ],
+     [
+      "2017-07-01",
+      1913208.93
+     ],
+     [
+      "2017-10-01",
+      2747559.5
+     ]
+    ]
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "harness": {
+  "metrics": [
+   "gross_merchandise_value"
+  ],
+  "mentioned": [],
+  "examples": [
+   "What was revenue in the first quarter of 2018?",
+   "How many orders placed in 2017 included something from computers_accessories?"
+  ],
+  "context_chars": 1073
+ }
+}

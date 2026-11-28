@@ -1,0 +1,166 @@
+{
+ "question_id": "h07",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "41a5b0ce06f1f3e3",
+ "seconds": 24.0,
+ "final": {
+  "answer": "Revenue for SP and RJ in 2017 and 2018 by state and year.",
+  "columns": [
+   "metric_time__year",
+   "order__state",
+   "revenue"
+  ],
+  "rows": [
+   [
+    "2017-01-01",
+    "RJ",
+    876499.71
+   ],
+   [
+    "2018-01-01",
+    "RJ",
+    874934.14
+   ],
+   [
+    "2017-01-01",
+    "SP",
+    2136258.96
+   ],
+   [
+    "2018-01-01",
+    "SP",
+    2919328.17
+   ]
+  ]
+ },
+ "trace": [
+  {
+   "tool": "query_metrics",
+   "arguments": {
+    "end": "2018-12-31",
+    "filters": [
+     {
+      "dimension": "order__state",
+      "operator": "in",
+      "value": [
+       "SP",
+       "RJ"
+      ]
+     }
+    ],
+    "group_by": [
+     "order__state",
+     "metric_time__year"
+    ],
+    "metrics": [
+     "revenue"
+    ],
+    "order_by": [
+     "order__state",
+     "metric_time__year"
+    ],
+    "start": "2017-01-01"
+   },
+   "result": {
+    "columns": [
+     "metric_time__year",
+     "order__state",
+     "revenue"
+    ],
+    "rows": [
+     [
+      "2017-01-01",
+      "RJ",
+      876499.71
+     ],
+     [
+      "2018-01-01",
+      "RJ",
+      874934.14
+     ],
+     [
+      "2017-01-01",
+      "SP",
+      2136258.96
+     ],
+     [
+      "2018-01-01",
+      "SP",
+      2919328.17
+     ]
+    ],
+    "truncated": false,
+    "sql": "SELECT\n  metric_time__year\n  , order__state\n  , SUM(revenue) AS revenue\nFROM (\n  SELECT\n    subq_3.metric_time__year AS metric_time__year\n    , orders_src_10000.status AS order__status\n    , orders_src_10000.state AS order__state\n    , subq_3.__revenue AS revenue\n  FROM (\n    SELECT\n      DATE_TRUNC('year', purchased_at) AS metric_time__year\n      , order_id AS order\n      , price AS __revenue\n    FROM \"olist\".\"main\".\"fct_order_items\" order_items_src_10000\n    WHERE DATE_TRUNC('day', purchased_at) BETWEEN '2017-01-01' AND '2018-12-31'\n  ) subq_3\n  LEFT OUTER JOIN\n    \"olist\".\"main\".\"fct_orders\" orders_src_10000\n  ON\n    subq_3.order = orders_src_10000.order_id\n) subq_8\nWHERE (order__status = 'delivered') AND (order__state in ('SP', 'RJ'))\nGROUP BY\n  metric_time__year\n  , order__state\nORDER BY order__state, metric_time__year",
+    "definitions": {
+     "revenue": "Sum of item prices on delivered orders. Excludes freight. The default meaning of \"revenue\" and \"sales\"."
+    }
+   }
+  }
+ ],
+ "usage": {
+  "requests": 2,
+  "prompt_tokens": 2772,
+  "cached_tokens": 0,
+  "completion_tokens": 352
+ },
+ "checks": [
+  {
+   "final_before": {
+    "answer": "Revenue for SP and RJ in 2017 and 2018 by state and year.",
+    "columns": [
+     "metric_time__year",
+     "order__state",
+     "revenue"
+    ],
+    "rows": [
+     [
+      "2017-01-01",
+      "RJ",
+      876499.71
+     ],
+     [
+      "2018-01-01",
+      "RJ",
+      874934.14
+     ],
+     [
+      "2017-01-01",
+      "SP",
+      2136258.96
+     ],
+     [
+      "2018-01-01",
+      "SP",
+      2919328.17
+     ]
+    ]
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "harness": {
+  "metrics": [
+   "revenue",
+   "gross_merchandise_value",
+   "average_order_value",
+   "payments"
+  ],
+  "mentioned": [
+   [
+    "order__state",
+    "RJ"
+   ],
+   [
+    "order__state",
+    "SP"
+   ]
+  ],
+  "examples": [
+   "What was revenue in the first quarter of 2018?",
+   "How many orders used a voucher, by year?"
+  ],
+  "context_chars": 1770
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "question_id": "h26",
+ "setup": "H",
+ "model": "openai/gpt-oss-120b",
+ "fingerprint": "41a5b0ce06f1f3e3",
+ "seconds": 11.0,
+ "final": {
+  "cannot_answer": "average_delivery_days cannot be grouped by product__category"
+ },
+ "trace": [],
+ "usage": {
+  "requests": 0,
+  "prompt_tokens": 0,
+  "cached_tokens": 0,
+  "completion_tokens": 0
+ },
+ "checks": [
+  {
+   "final_before": {
+    "cannot_answer": "average_delivery_days cannot be grouped by product__category"
+   },
+   "found": [],
+   "feedback": null
+  }
+ ],
+ "rejected": [
+  "Tool call validation failed: tool call validation failed: attempted to call tool 'json' which was not in request.tools (you generated: {\"name\": \"json\", \"arguments\": {\"cannot_answer\": \"average_delivery_days cannot be grouped by product__category\"}})"
+ ],
+ "harness": {
+  "metrics": [
+   "orders_by_category",
+   "average_delivery_days",
+   "late_delivery_rate",
+   "average_order_value",
+   "average_review_score"
+  ],
+  "mentioned": [],
+  "examples": [
+   "Which product category had the most canceled orders?",
+   "Top 5 product categories by revenue"
+  ],
+  "context_chars": 2470
+ }
+}
