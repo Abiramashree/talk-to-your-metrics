@@ -23,6 +23,7 @@ from typing import Any
 from fastapi import FastAPI, Query as Param, Request
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from mcp.server.transport_security import TransportSecuritySettings
+from starlette.routing import Route
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -72,6 +73,9 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="talk-to-your-metrics", lifespan=lifespan, docs_url="/docs", redoc_url=None)
 app.router.routes.extend(mcp_app.routes)  # POST /mcp
+# Serve /mcp/ too, instead of redirecting to /mcp: behind Cloud Run's proxy the app sees plain http,
+# so the default trailing-slash redirect would send clients to an http:// address.
+app.router.routes.extend(Route("/mcp/", endpoint=r.endpoint) for r in mcp_app.routes if getattr(r, "path", "") == "/mcp")
 app.mount("/static", StaticFiles(directory=WEB / "static"), name="static")
 
 
@@ -165,9 +169,11 @@ async def query_error(_, exc: QueryError) -> JSONResponse:
     return JSONResponse(status_code=400, content={"error": str(exc)})
 
 
+@app.get("/health", include_in_schema=False)
 @app.get("/healthz", include_in_schema=False)
 def healthz() -> PlainTextResponse:
-    """Liveness for Cloud Run's startup probe and uptime pings: no page, model or query work."""
+    """Liveness for Cloud Run's startup probe and uptime pings: no page, model or query work.
+    /health is the public one: Cloud Run's front end answers paths ending in "z" itself (a documented known issue)."""
     return PlainTextResponse("ok")
 
 

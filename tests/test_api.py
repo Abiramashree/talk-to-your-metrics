@@ -192,6 +192,7 @@ def test_daily_cap_message(client, monkeypatch):
 
 
 def test_healthz_is_cheap_and_plain(client):
+    assert client.get("/health").text == "ok"
     r = client.get("/healthz")
     assert r.status_code == 200 and r.text == "ok" and r.headers["x-content-type-options"] == "nosniff"
 
@@ -280,3 +281,12 @@ def test_ask_passes_previous_turn_and_validates_it(client, monkeypatch):
 def test_page_and_static_files_are_revalidated(client):
     for path in ("/", "/chat", "/static/app.js"):
         assert client.get(path).headers["cache-control"] == "no-cache"
+
+
+def test_mcp_with_a_trailing_slash_is_served_not_redirected(client):
+    body = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+            "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}}
+    headers = {"accept": "application/json, text/event-stream", "host": "localhost:8000"}
+    for path in ("/mcp", "/mcp/"):
+        r = client.post(path, json=body, headers=headers, follow_redirects=False)
+        assert r.status_code == 200 and "talk-to-your-metrics" in r.text, path

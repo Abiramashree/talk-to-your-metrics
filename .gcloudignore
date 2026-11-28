@@ -1,0 +1,4 @@
+# Files never uploaded to Cloud Build (the image is built from the rest, see Dockerfile and .dockerignore).
+.gcloudignore
+#!include:.gitignore
+#!include:.dockerignore
