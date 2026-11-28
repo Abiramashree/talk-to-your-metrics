@@ -4,6 +4,8 @@
 
 **[Live demo](https://ttym-110070077851.us-central1.run.app)**
 
+![A question answered with a chart, a follow-up that keeps the earlier categories, and the query edited by hand](web/static/demo.gif)
+
 Ask an AI agent a business question and it writes SQL and returns a number. On real data the
 number is often wrong, not because the SQL fails, but because the question has more than one
 reasonable answer and the agent quietly picks one.
