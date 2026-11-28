@@ -2,6 +2,8 @@
 
 [![ci](https://github.com/Abiramashree/talk-to-your-metrics/actions/workflows/ci.yml/badge.svg)](https://github.com/Abiramashree/talk-to-your-metrics/actions/workflows/ci.yml)
 
+**[Live demo](https://ttym-110070077851.us-central1.run.app)**
+
 Ask an AI agent a business question and it writes SQL and returns a number. On real data the
 number is often wrong, not because the SQL fails, but because the question has more than one
 reasonable answer and the agent quietly picks one.
@@ -180,7 +182,13 @@ make heldout-score   # re-scores and tags the saved held-out runs
 Three tools, the same over MCP and REST: `list_metrics`, `get_dimensions`, `query_metrics`.
 Queries name metrics, dimensions and filters; MetricFlow writes the SQL. The database is opened read-only.
 
-Claude Code:
+Claude Code, hosted:
+
+```bash
+claude mcp add --transport http talk-to-your-metrics https://ttym-110070077851.us-central1.run.app/mcp
+```
+
+Or local:
 
 ```bash
 claude mcp add talk-to-your-metrics -- uv run --directory /path/to/talk-to-your-metrics python -m ttym.mcp_server
