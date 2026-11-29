@@ -38,7 +38,7 @@ are SQL on the raw tables; questions were committed before the runs that score t
 | 5 | "And 2018?" loses the earlier question | The conversation | The previous query sent with each follow-up | 9 of 9 turns |
 | 6 | Every request repeats the whole catalog | Only what this question needs | A harness that selects context | 62% fewer tokens, same accuracy |
 | 7 | Trimmed context hid the state codes; a made-up value was accepted | The values that exist | The layer refuses unknown values and lists real ones | Fixed on rerun |
-| 8 | "Revenue in US dollars" answered in local currency | What the data can't convert | Money metrics say there are no exchange rates | Fixed on rerun |
+| 8 | "Revenue in US dollars" answered in reais | What the data can't convert | Money metrics say there are no exchange rates | Fixed on rerun |
 
 ### 1–3. Which context makes the agent right
 
@@ -119,8 +119,8 @@ part that broke it by swapping each part into the correct query and re-running i
   refuses unknown values and lists the real ones, for every client, and the harness lists the 27 state
   codes.
 - **What can't be converted (8).** Tagged `answered_unanswerable`, in both setups. Asked for revenue in
-  US dollars, the agent returned the local-currency figure with a dollar sign. The money metrics now
-  say the data has no exchange rates.
+  US dollars, the agent returned the figure in reais with a dollar sign. The money metrics now
+  say amounts are in Brazilian reais (BRL) and the data has no exchange rates.
 
 Rerun after the fixes, both were answered correctly ([runs](bench/results/after-fixes/H)). The fixes
 were written after seeing these questions, so they no longer count as held out.
@@ -131,7 +131,7 @@ were written after seeing these questions, so they no longer count as held out.
   [definitions](bench/definitions.md)). Each held-out answer is also checked against one semantic-layer
   query before any model sees it ([`check_heldout.py`](bench/check_heldout.py)).
 - Questions, scoring rules and predictions are committed before the runs they score.
-- `make gate` runs on every push, with no model calls: 164 tests, a lint of the context the agent reads
+- `make gate` runs on every push, with no model calls: 169 tests, a lint of the context the agent reads
   (every metric and dimension described, no dangling names, no synonym shared by two metrics), the
   held-out answer checks, and the scorer, which flags saved runs made with older context.
 
